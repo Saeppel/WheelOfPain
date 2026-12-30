@@ -1,0 +1,71 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel of Pain · Testarena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eadfc9;background:radial-gradient(ellipse at 32% 28%,#302332,#100e15 70%);min-height:100vh;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:36px 22px;display:grid;grid-template-columns:1.55fr 1fr;gap:26px}section,aside{border:1px solid #806037;background:#17141bed;padding:24px;border-radius:8px}section{text-align:center}small,h3{letter-spacing:2px;color:#c5a470;font-size:12px;text-transform:uppercase}h1,h2{font:36px Georgia;color:#ffda8b;margin:8px}h2{font-size:23px;min-height:56px}canvas{width:100%;max-width:440px}button,select{background:linear-gradient(#822e27,#481618);border:1px solid #bb8846;border-radius:4px;padding:10px 14px;color:#ffe4ad;font:bold 15px Georgia;cursor:pointer;margin:4px}button:hover{filter:brightness(1.3)}select,option,textarea{background:#100f14;color:#eee}textarea{width:100%;height:104px;padding:10px;font:15px system-ui;border:1px solid #695540}label{display:block;margin:7px 0}input{accent-color:#c58739}hr{border:0;border-top:1px solid #4d3e32;margin:20px 0}#status{color:#eac383}#log{font-size:14px;color:#bbb0a2}@media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<main><section><small>Lokale Simulation · Gruppenleiter</small><h1>Wheel of Pain</h1>
+<div id="status"></div><canvas width="880" height="880" id="disc"></canvas><h2 id="out">Bereit zum Drehen</h2>
+<button id="death">Päbbels stirbt</button><button id="wipe">Wipe simulieren</button><button onclick="location.reload()">Reset</button>
+<hr><small>Ergebnisse der Gruppe</small><div id="log"></div></section>
+<aside><h3>Testumgebung</h3><select id="zone"><option>Freie Welt</option><option>Dungeon</option><option>Schlachtzug</option></select>
+<label><input type="checkbox" id="combat" checked> Gruppe im Kampf</label>
+<label><input type="checkbox" id="wait" checked> Bis zum Kampfende warten</label>
+<hr><h3>Mit aktivem Addon</h3><div id="members"></div><hr><h3>Aktive Einsatzorte</h3><div id="zones"></div>
+<hr><h3>Strafen · eine pro Zeile</h3>
+<textarea id="entries">10 Liegestütze
+Erzähle einen Witz
+Eine Minute flüstern
+Sing ein Lied</textarea>
+<h3>Sonderfelder</h3><div id="extras"></div><hr><small>Browsermodell · ohne WoW-Verbindung</small></aside></main>
+<script>
+const $=id=>document.getElementById(id), ctx=$('disc').getContext('2d'),tau=2*Math.PI
+const people=['Päbbels','Rapidfire','Schambo'], queue=[], special=['Noch einmal drehen','Strafe weitergeben','Alle werden bestraft']
+function boxes(id,list,on){return list.map(s=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=on;l.append(c,' '+s);$(id).append(l);return c})}
+const members=boxes("members",people,true);members[1].disabled=true;members[1].parentElement?.append(" (Leitung)")
+const active=()=>people.filter((_,i)=>members[i].checked)
+const zones=boxes('zones',Array.from($('zone').options,o=>o.text),true),extra=boxes('extras',special,false)
+const normal=()=>$('entries').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,18)
+const fields=()=>normal().concat(special.filter((_,i)=>extra[i].checked))
+function draw(a,turn){
+ctx.setTransform(2,0,0,2,440,440);ctx.clearRect(-220,-220,440,440)
+function ring(r,c){ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fillStyle=c;ctx.fill()}
+ring(201,'#936336');ring(197,'#f3cc83');ring(193,'#392420')
+const step=tau/a.length
+a.forEach((s,i)=>{
+let b=turn*tau+i*step-Math.PI/2
+ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,187,b-step/2,b+step/2);ctx.closePath()
+ctx.fillStyle=['#892e2b','#245463','#573974','#336448','#956028'][i%5];ctx.fill();ctx.strokeStyle='#d3a85e';ctx.stroke()
+ctx.save();ctx.rotate(b);ctx.translate(111,0);if(Math.cos(b)<0)ctx.rotate(Math.PI)
+ctx.fillStyle='#ffedc8';ctx.textAlign='center';ctx.font='bold 15px Georgia';ctx.fillText(s.length>19?s.slice(0,18)+'…':s,0,5,138);ctx.restore()
+})
+ring(34,'#d7ad60');ring(30,'#241922');ctx.fillStyle='#f8d898';ctx.textAlign='center';ctx.font='bold 30px Georgia';ctx.fillText('W',0,10)
+ctx.beginPath();ctx.moveTo(-14,-209);ctx.lineTo(14,-209);ctx.lineTo(0,-168);ctx.closePath();ctx.fill();ctx.strokeStyle='#3d2815';ctx.stroke()
+}
+let busy=false
+function run(){
+for(let i=queue.length-1;i>=0;i--)if(queue[i][0]!=="Alle"&&!active().includes(queue[i][0]))queue.splice(i,1)
+let blocked=$('combat').checked&&$('wait').checked
+$('status').textContent=(blocked?'Warten auf Kampfende':'Warteschlange')+' · '+queue.length+' offen'
+if(busy)return
+if(!queue.length||blocked){draw(fields(),0);return}
+let base=normal()
+if(!base.length){$('out').textContent='Bitte eine Strafe eintragen';return}
+let [player,follow]=queue.shift(),a=follow||fields(),k=Math.floor(Math.random()*a.length),start=performance.now()
+busy=true;run()
+function frame(now){
+let p=Math.min(1,(now-start)/6000),turn=(5-k/a.length)*(1-(1-p)**3)
+draw(a,turn);$('out').textContent=player+' · '+a[(Math.round(-turn*a.length)%a.length+a.length)%a.length]
+if(p<1)return requestAnimationFrame(frame)
+let line=document.createElement('p');line.textContent=$('out').textContent;$('log').prepend(line)
+if(!follow&&k>=base.length){
+let others=active().filter(x=>x!==player)
+queue.unshift([a[k]===special[2]?'Alle':a[k]===special[1]?(others[Math.floor(Math.random()*others.length)]||player):player,base])
+}
+setTimeout(()=>{busy=false;run()},3000)
+}
+requestAnimationFrame(frame)
+}
+function add(list){if(!zones[$('zone').selectedIndex].checked){$('status').textContent='Einsatzort deaktiviert';return}let valid=list.filter(x=>active().includes(x));if(!valid.length){$("status").textContent="Kein aktives Addon · Tod ignoriert";return}valid.forEach(x=>queue.push([x]));run()}
+$('death').onclick=()=>add([people[0]]);$('wipe').onclick=()=>add(people)
+document.oninput=run;run()
+</script></html>
