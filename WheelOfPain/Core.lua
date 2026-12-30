@@ -24,7 +24,7 @@ local state={alive={},queue={}}
 local serial=0
 local seen, nextHello = {},0
 local groupLeader,groupChannel,participants
-local version="0.9.14"
+local version="0.9.15"
 W.version = version
 local remoteWheel, lastWheel
 local lobby,previousMaster
@@ -291,10 +291,22 @@ local function processPass(now,online,eligible,players)
     end
     resetPass()
 end
+-- Forever returns first name and surname separately. Keep the existing
+-- First-Surname keys for saved stats and all protocol messages.
+local function rosterSender(sender)
+    local full = sender:gsub("%-Forever$", "")
+    local first, last = full:match("^([^%s%-]+)[%s%-]([^%s%-]+)$")
+    if first then
+        return first.."-"..last
+    elseif not sender:find("[%s%-]") then
+        return sender.."-"..GetNormalizedRealmName()
+    end
+    return sender
+end
 local function receive(channel,sender,msg)
     if db.paused or channel~=channelForGroup() or type(msg)~="string" or #msg>240
         or type(sender)~="string" or #sender>100 then return end
-    if not sender:find("-",1,true) then sender=sender.."-"..GetNormalizedRealmName() end
+    sender=rosterSender(sender)
     local now,me=GetTime(),name("player")
     if sender==me or not allowed(sender,now) then return end
     local _,online=roster()

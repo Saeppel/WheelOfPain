@@ -105,11 +105,11 @@ local db=W.defaults()
 -- Existing installations with one custom wheel must keep the original editor behavior.
 db.wheels={db.wheels[1]}
 W.prepare(db.wheels[1])
-W.version="0.9.14"
+W.version="0.9.15"
 function W.statusDetails() return W.L.active,"77ff88",W.L.master,"Test",db.wheels[db.active].name end
 function W.queueInfo() return {},true end
 function W.participantInfo()
-    return {{name="Test",status="active",role="master",version="0.9.14",actions={"pauseMe"}}},"Test"
+    return {{name="Test",status="active",role="master",version="0.9.15",actions={"pauseMe"}}},"Test"
 end
 W.settings(db)
 find("Button",585,60):click()

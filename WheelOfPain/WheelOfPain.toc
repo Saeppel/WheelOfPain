@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Wheel of Pain
 ## Author: Saeppel
-## Version: 0.9.14
+## Version: 0.9.15
 ## IconTexture: Interface\AddOns\WheelOfPain\Icon
 ## SavedVariables: WheelOfPainDB
 Locale.lua

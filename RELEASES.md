@@ -87,3 +87,11 @@ Feature-Freeze bis zum stabilen Release. Der nächste Schwerpunkt sind Multiplay
 - Updated English and German labels to make fixed chances, preview spins and player selection easier to find.
 - Restart WoW after installing this update so the new Help.lua file loads.
 - Use `/wop help` or `/wop ?` to list all commands in your local chat, even when participation is disabled.
+
+## 0.9.15 - Lokaler Entwicklungsstand
+
+MP-01: Abgleich der Absender mit der Gruppenliste korrigiert. Erneuter Gruppentest erforderlich.
+
+### CurseForge (Beta)
+
+- Recognize full character names with a space or a trailing -Forever suffix when matching incoming lobby messages to group members.

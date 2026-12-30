@@ -135,15 +135,15 @@ local guest,g,control,guestAPI=client()
 for i=1,12 do table.insert(d.wheels[1].entries,string.rep("x",50)) end
 local function tick() master:OnUpdate(.25) end
 tick()
-assert(messages[1][2]=="QUERY6:0.9.14:A")
+assert(messages[1][2]=="QUERY6:0.9.15:A")
 dead.C=true tick()
 assert(#current==0,"Kein Addon, keine Drehung")
 dead.C=false
 names.player,names.party1="B","A"
-guest:OnEvent("CHAT_MSG_ADDON","WoPain1","QUERY6:0.9.14:A","PARTY","A-Realm")
-assert(messages[2][2]=="HELLO6:0.9.14:A")
+guest:OnEvent("CHAT_MSG_ADDON","WoPain1","QUERY6:0.9.15:A","PARTY","A-Realm")
+assert(messages[2][2]=="HELLO6:0.9.15:A")
 names.player,names.party1="A","B"
-local function hello(p) master:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.14:A","PARTY",p.."-Realm") end
+local function hello(p) master:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.15:A","PARTY",p.."-Realm") end
 hello("B") hello("C")
 messages={}
 tick()
@@ -204,7 +204,7 @@ local function packet(id,target,follow)
     return "SPIN6:"..id..":1:1:"..now..";"..target..";1;"..(follow or 0)..";WOP1;000;Test;OK"
 end
 now=200
-send('HELLO6:0.9.14:A')
+send('HELLO6:0.9.15:A')
 send(packet(1,"C-Realm"))
 send(packet(2,"Unknown-Realm"))
 send(packet(3,"Alle"))
@@ -212,7 +212,7 @@ send(packet(4,"A-Realm"),nil,"WoPain2")
 send((packet(4,"A-Realm"):gsub("^SPIN6:","")))
 assert(SLASH_WHEELOFPAIN1=="/wop" and messages[1][1]=="WoPain1")
 assert(#current==5)
-send("HELLO6:0.9.14:A","C-Realm")
+send("HELLO6:0.9.15:A","C-Realm")
 send(packet(5,"C-Realm"))
 send(packet(6,"B-Realm"))
 assert(#current==6 and #g.history==2)
@@ -232,7 +232,7 @@ send("SPIN6:9:2:2:WOP1;000;Test;OK")
 assert(#current==7,"Expired fragment")
 now=246
 local n=#messages
-for i=1,60 do send("QUERY6:0.9.14:A") end
+for i=1,60 do send("QUERY6:0.9.15:A") end
 assert(#messages==n+1)
 send(packet(10,"B-Realm"))
 assert(#current==7,"Rate limit")
@@ -247,14 +247,14 @@ assert(messages[#messages][2]=="BYE6" and current.stopped)
 n=#messages
 now=300
 guest:OnUpdate(.25)
-send("QUERY6:0.9.14:A")
+send("QUERY6:0.9.15:A")
 send(packet(12,"B-Realm"))
 assert(#current==8 and #messages==n)
 control("enable")
 control("history on")
 guest:OnUpdate(.25)
-assert(messages[#messages][2]=="JOIN6:0.9.14:A")
-send("HELLO6:0.9.14:A")
+assert(messages[#messages][2]=="JOIN6:0.9.15:A")
+send("HELLO6:0.9.15:A")
 send(packet(13,"B-Realm"))
 assert(#current==9 and #g.history==1)
 names.player,names.party1="A","B"
@@ -290,7 +290,7 @@ assert(#current==10 and #d.history==before and current[10]:find("Result"))
 function IsInGroup(category) return category==nil end
 now=420
 names.player,names.party1="B","A"
-send("HELLO6:0.9.14:A")
+send("HELLO6:0.9.15:A")
 assert(guestAPI.startWheel(selected):find("Nur"))
 local sent=#messages
 assert(guestAPI.startWheel(selected,true):find("Testdrehung"))
@@ -319,7 +319,7 @@ function IsInRaid() return true end
 function GetNumGroupMembers() return 2 end
 names.raid2="B"
 names.raid1="A"
-local function raidHello() master:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.14:A","RAID","B-Realm") end
+local function raidHello() master:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.15:A","RAID","B-Realm") end
 raidHello()
 now=460
 masterAPI.startWheel(selected)
@@ -357,8 +357,8 @@ hello("B") hello("C") tick()
 messages={}
 dead.B=true tick()
 names.player,names.party1="B","A"
-send("HELLO6:0.9.14:A")
-send("HELLO6:0.9.14:A","C-Realm")
+send("HELLO6:0.9.15:A")
+send("HELLO6:0.9.15:A","C-Realm")
 deliver("A-Realm")
 names.player,names.party1="A","B"
 now=608 tick()
@@ -432,7 +432,7 @@ function UnitIsGroupLeader(u) return inGroup and names[u]=="A" end
 local f,settings,_,api=client()
 local function step(t) now=t f:OnUpdate(.25) end
 local function event(sender,msg)
-    f:OnEvent("CHAT_MSG_ADDON","WoPain1",msg or "HELLO6:0.9.14:A","PARTY",sender.."-Realm")
+    f:OnEvent("CHAT_MSG_ADDON","WoPain1",msg or "HELLO6:0.9.15:A","PARTY",sender.."-Realm")
 end
 local entries,packets,posts=#current,#messages,#chat
 dead={} step(900)
@@ -459,7 +459,7 @@ dead.C=true step(937)
 assert(#current==entries+2 and current[#current]:find("C%-Realm"))
 step(945)
 assert(#chat==posts+1 and chat[#chat][2]=="PARTY")
-event("A","QUERY6:0.9.14:A")
+event("A","QUERY6:0.9.15:A")
 step(960) step(962)
 assert(notices[3]:find("Spielleiter: A%-Realm") and notices[4]=="B-Realm, C-Realm")
 assert(api.startWheel(settings.wheels[1])==api.L.leaderOnly)
@@ -467,7 +467,7 @@ assert(api.startWheel(settings.wheels[1])==api.L.leaderOnly)
 local joined=client()
 joined:OnUpdate(.25)
 for _,who in ipairs({"C-Realm","A-Realm"}) do
-    joined:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.14:A","PARTY",who)
+    joined:OnEvent("CHAT_MSG_ADDON","WoPain1","HELLO6:0.9.15:A","PARTY",who)
 end
 joined:OnUpdate(.25)
 now=965 joined:OnUpdate(.25)
@@ -515,7 +515,7 @@ assert(select(2,api.manage("A","B-Realm")))
 assert(select(2,api.manage("M","B-Realm")))
 assert(api.participantInfo()[1].name=="B-Realm")
 assert(api.manage("A","C-Realm")==api.L.unavailable)
-event("C","JOIN6:0.9.14:A")
+event("C","JOIN6:0.9.15:A")
 local snapshot=messages[#messages][2]
 assert(snapshot:match("^SYNC6:"))
 names.player,names.party2="C","A"
@@ -530,14 +530,14 @@ assert(statusOf("C")=="excluded")
 event("B","ROLE6:A:C-Realm")
 assert(statusOf("C")=="active")
 assert(select(2,api.manage("pauseMe","C-Realm")))
-assert(statusOf("C")=="resting" and messages[#messages][2]=="HELLO6:0.9.14:P")
+assert(statusOf("C")=="resting" and messages[#messages][2]=="HELLO6:0.9.15:P")
 assert(select(2,api.manage("resumeMe","C-Realm")))
 event("B","ROLE6:M:C-Realm")
 assert(select(2,api.manage("spinFor","A-Realm")))
 assert(api.manage("M","A-Realm")==api.L.busy)
 step(1007)
 assert(current[#current]:find("A%-Realm"))
-event("A","HELLO6:0.9.14:P")
+event("A","HELLO6:0.9.15:P")
 assert(statusOf("A")=="resting")
 event("B","BYE6")
 assert(select(2,api.participantInfo())==api.L.waitingGroup)
@@ -564,7 +564,7 @@ local second,_,_,viewer=client()
 local function relay(who,msg)
     second:OnEvent("CHAT_MSG_ADDON","WoPain1",msg,"PARTY",who.."-Realm")
 end
-relay("A","HELLO6:0.9.14:A")
+relay("A","HELLO6:0.9.15:A")
 relay("C","WHEEL6:111:Fake")
 assert(select(5,viewer.statusDetails())==nil)
 relay("A","WHEEL6:111:Group wheel")
@@ -637,6 +637,31 @@ for _,language in ipairs({"deDE","enUS"}) do
         assert(table.concat(notices,"\n",2)==addon.L.guideCommands)
         assert(addon.L.guideCommands:find("/wop "..alias,1,true))
         assert(#messages==sent and #chat==posts)
+    end
+end
+do
+    local members={player={"Anna","Mond"},party1={"Ben","Bär"},party2={"Ben","Eis"}}
+    function UnitFullName(unit) return unpack(members[unit]) end
+    function GetNormalizedRealmName() return "Forever" end
+    function UnitIsGroupLeader(unit) return unit=="player" end
+    function IsInGroup(category) return category==nil end
+    function GetNumSubgroupMembers() return 2 end
+    local host,_,_,addon=client()
+    local function join(sender)
+        host:OnEvent("CHAT_MSG_ADDON","WoPain1","JOIN6:0.9.14:A","PARTY",sender)
+    end
+    join("Ben")
+    join("Ben Fremd-Forever")
+    for _,row in ipairs(addon.participantInfo()) do
+        if row.role~="master" then assert(row.status=="noLink") end
+    end
+    join("Ben Bär-Forever")
+    join("Ben Eis")
+    local rows=addon.participantInfo()
+    assert(#rows==3)
+    for _,row in ipairs(rows) do
+        assert(row.status=="active")
+        if row.role~="master" then assert(row.version=="0.9.14") end
     end
 end
 print=realPrint

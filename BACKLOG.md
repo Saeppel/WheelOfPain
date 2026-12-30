@@ -32,6 +32,10 @@ Neue Sonderfelder sollen standardmäßig deaktiviert sein.
 - **B09 – Klassenjustiz.** Alle aktiven Teilnehmer derselben Klasse bestrafen.
 - **B10 – Glück gehabt!** Als eigenes Sonderfeld behandeln. Derzeit erkennen Sound und Statistik bestimmte Eintragstexte.
 
-## Raids – zurückgestellt
+## Weitere WoW-Versionen – niedrige Priorität
+
+- **B13 – Retail und TBC Classic unterstützen.** Nach dem stabilen Forever-Release zuerst Retail, danach TBC Classic prüfen. Nur bestätigte Unterschiede bei TOC und APIs gezielt behandeln. Pro Client die gegenseitige Erkennung, den Wiederbeitritt und identische Drehergebnisse im Gruppenspiel verifizieren, bevor die Version freigegeben wird.
+
+## Raids - zurückgestellt
 
 - **B11 – Wipe-Erkennung.** Viele Todesfälle in kurzer Zeit zusammenfassen. Als Diskussionsgrundlage gelten 80 % der aktiven Teilnehmer innerhalb von 15 Sekunden. Mögliche Reaktionen sind das Verwerfen der betroffenen Drehungen, eine Drehung für den ersten oder einen zufälligen Verstorbenen, eine Gruppenstrafe oder ein separates Wipe-Rad.

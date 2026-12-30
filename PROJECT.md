@@ -4,7 +4,9 @@ WoW-Forever-Addon von Saeppel. Einstieg über /wop oder das Minimap-Icon. Deutsc
 
 ## Stand
 
-Lokale Beta 0.9.14. Feature-Freeze bis 1.0.0. Als Nächstes Ingame- und Gruppentests sowie Bugfixes, nach erfolgreichem Multiplayer-Test das Refactoring B12, anschließend Regressionstests und Release. Details in RELEASES.md.
+Lokale Beta 0.9.15. MP-01: Namensabgleich angepasst, Bestätigung im Gruppenspiel steht aus. Feature-Freeze bis 1.0.0. Als Nächstes Ingame- und Gruppentests sowie Bugfixes, nach erfolgreichem Multiplayer-Test das Refactoring B12, anschließend Regressionstests und Release. Details in RELEASES.md.
+
+Bis zur Bestätigung von MP-01 nur gezielte Korrekturen an der Forever-Verbindung vornehmen. Nach 1.0.0 folgen mit niedriger Priorität Retail und TBC Classic (B13 in BACKLOG.md).
 
 ## Wegweiser für WheelOfPain/
 
