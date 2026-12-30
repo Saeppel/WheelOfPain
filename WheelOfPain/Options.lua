@@ -1,75 +1,17 @@
-local _,W=...
-local L=W.L
+local _, W = ...
+local L = W.L
 local WheelDraft = W.WheelDraft
-local window,requestClose,selectTab
-local function place(o,x,y,width,height)
-    o:SetPoint("TOPLEFT",x,-y)
-    o:SetSize(width,height)
-    return o
-end
-local function text(f,x,y,width,s,font)
-    local l=place(f:CreateFontString(nil,"OVERLAY",font or "GameFontNormal"),x,y,width,22)
-    l:SetJustifyH("LEFT")
-    l:SetWordWrap(false)
-    l:SetText(s)
-    return l
-end
-local function button(f,x,y,width,s,fn)
-    local b=place(CreateFrame("Button",nil,f,"UIPanelButtonTemplate"),x,y,width,26)
-    b:SetText(s)
-    b:SetScript("OnClick",fn)
-    return b
-end
-local function tooltip(owner,title,body,hint)
-    owner:SetScript("OnEnter",function(self)
-        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-        GameTooltip:SetText(title)
-        GameTooltip:AddLine(body,1,1,1,true)
-        if hint then GameTooltip:AddLine(hint,1,.82,.35,true) end
-        GameTooltip:Show()
-    end)
-    local function hide(self)
-        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
-    end
-    owner:SetScript("OnLeave",hide)
-    owner:SetScript("OnHide",hide)
-end
-local function checkTip(c,title,body,disabledHint)
-    local extra=math.ceil(c.Text:GetStringWidth())
-    c:SetHitRectInsets(0,-extra,0,0)
-    tooltip(c,title,body)
-    if disabledHint then
-        -- Disabled buttons may not receive mouse events on every client.
-        local hover=place(CreateFrame("Frame",nil,c),0,0,28+extra,28)
-        hover:EnableMouse(true)
-        tooltip(hover,title,body,disabledHint)
-        c.disabledHover=hover
-    end
-end
-local function check(f,x,y,s,fn)
-    local c=place(CreateFrame("CheckButton",nil,f,"UICheckButtonTemplate"),x,y,28,28)
-    c.Text:SetText(s)
-    c:SetScript("OnClick",fn)
-    return c
-end
-local function group(f,x,y,width,height,caption)
-    local g=place(CreateFrame("Frame",nil,f,"BackdropTemplate"),x,y,width,height)
-    g:SetBackdrop({bgFile="Interface/Buttons/WHITE8X8",edgeFile="Interface/Tooltips/UI-Tooltip-Border",edgeSize=12})
-    g:SetBackdropColor(.085,.065,.09,.96)
-    g:SetBackdropBorderColor(.65,.48,.26,.95)
-    text(g,12,4,width-24,caption)
-    return g
-end
-local function edit(f,x,y,width,fn)
-    local e=place(CreateFrame("EditBox",nil,f,"InputBoxTemplate"),x,y,width,25)
-    e:SetAutoFocus(false)
-    e:SetScript("OnEscapePressed",function() e:ClearFocus() end)
-    e:SetScript("OnEnterPressed",function() e:ClearFocus() end)
-    if fn then e:SetScript("OnTextChanged",function(self,user)
-        if user then fn(self:GetText()) end
-    end) end
-    return e
-end
+local window, requestClose, selectTab
+
+local place = W.Widgets.Place
+local text = W.Widgets.CreateLabel
+local button = W.Widgets.CreateButton
+local tooltip = W.Widgets.AttachTooltip
+local checkTip = W.Widgets.AttachCheckboxTooltip
+local check = W.Widgets.CreateCheckbox
+local group = W.Widgets.CreateGroup
+local edit = W.Widgets.CreateInput
+
 local function soundPage(f,db)
     local page=place(CreateFrame("Frame",nil,f),24,101,820,684)
     local cfg=W.initSounds(db)

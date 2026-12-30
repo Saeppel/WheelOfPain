@@ -24,7 +24,7 @@ local state={alive={},queue={}}
 local serial=0
 local seen, nextHello = {},0
 local groupLeader,groupChannel,participants
-local version="0.9.16"
+local version="0.9.17"
 W.version = version
 local remoteWheel, lastWheel
 local lobby,previousMaster

@@ -104,3 +104,11 @@ B12 begonnen. Gruppenabfragen und Radentwürfe getrennt.
 
 - Separated group handling and wheel draft editing into dedicated Lua modules. Existing settings and wheel codes are unchanged.
 - Restart WoW after installing this update so Group.lua and WheelDraft.lua load.
+
+## 0.9.17 - Lokaler Entwicklungsstand
+
+B12 Abschnitt 2: Gemeinsame UI-Elemente aus Options.lua ausgelagert.
+
+### CurseForge (Beta)
+
+- Moved shared settings controls into Widgets.lua. Restart WoW after installing this update to load the new file.

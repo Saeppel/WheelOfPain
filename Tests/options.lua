@@ -111,16 +111,35 @@ assert(W.WheelDraft.Copy(draft).inputs[1] == "12,")
 draft.chances[1] = 100
 draft.entries[1] = "Changed"
 assert(w.chances[1] == 3750 and w.entries[1] == "A")
+run("Widgets", W)
+do
+    local edits = {}
+    local input = W.Widgets.CreateInput(UIParent, 999, 999, 90, function(value)
+        edits[#edits + 1] = value
+    end)
+    input:SetText("saved")
+    input.scripts.OnTextChanged(input, false)
+    assert(#edits == 0)
+    input:type("edited")
+    assert(#edits == 1 and edits[1] == "edited")
+    local focusCleared = 0
+    function input:ClearFocus()
+        focusCleared = focusCleared + 1
+    end
+    input.scripts.OnEnterPressed(input)
+    input.scripts.OnEscapePressed(input)
+    assert(focusCleared == 2)
+end
 run("Options",W)
 local db=W.defaults()
 -- Existing installations with one custom wheel must keep the original editor behavior.
 db.wheels={db.wheels[1]}
 W.prepare(db.wheels[1])
-W.version="0.9.16"
+W.version="0.9.17"
 function W.statusDetails() return W.L.active,"77ff88",W.L.master,"Test",db.wheels[db.active].name end
 function W.queueInfo() return {},true end
 function W.participantInfo()
-    return {{name="Test",status="active",role="master",version="0.9.16",actions={"pauseMe"}}},"Test"
+    return {{name="Test",status="active",role="master",version="0.9.17",actions={"pauseMe"}}},"Test"
 end
 W.settings(db)
 find("Button",585,60):click()
