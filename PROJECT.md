@@ -4,11 +4,13 @@ WoW-Forever-Addon von Saeppel. Einstieg über /wop oder das Minimap-Icon. Deutsc
 
 ## Stand
 
-Lokale Beta 0.9.15. MP-01: Namensabgleich angepasst, Bestätigung im Gruppenspiel steht aus. Feature-Freeze bis 1.0.0. Als Nächstes Ingame- und Gruppentests sowie Bugfixes, nach erfolgreichem Multiplayer-Test das Refactoring B12, anschließend Regressionstests und Release. Details in RELEASES.md.
+Lokale Entwicklung 0.9.16. B12 läuft in kleinen Schritten nach CODING_CONVENTIONS.md. Feature-Freeze bis 1.0.0. Referenz 0.9.15 im Zweiertest bestätigt (MP-01, Lobby-Sound, manuelle Drehung, identisches Ergebnis, Gruppenleiterwechsel). Todesfall und Kampfende im Dungeon noch offen.
 
-Bis zur Bestätigung von MP-01 nur gezielte Korrekturen an der Forever-Verbindung vornehmen. Nach 1.0.0 folgen mit niedriger Priorität Retail und TBC Classic (B13 in BACKLOG.md).
+Nach 1.0.0 folgen mit niedriger Priorität Retail und TBC Classic (B13 in BACKLOG.md).
 
 ## Wegweiser für WheelOfPain/
+
+- Group.lua kapselt Gruppenkanal, Einheiten und Namensabgleich. WheelDraft.lua kopiert Radentwürfe und verarbeitet Prozentangaben.
 
 - WheelOfPain.toc legt Version und Ladereihenfolge fest. WheelOfPainDB speichert die Einstellungen.
 - Core.lua verwaltet Befehle, Teilnehmer, Todesfälle, Warteschlange und Synchronisation. Der Master bestimmt Rad und Ergebnis. Die WoW-Gruppenleitung hat bei der automatischen Wahl Vorrang. Eine manuelle Übergabe ist möglich.

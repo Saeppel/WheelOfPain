@@ -100,16 +100,27 @@ end
 run("Sounds",W)
 run("Display",W)
 run("Help",W)
+run("WheelDraft", W)
+local draft = W.WheelDraft.Copy(w)
+assert(W.WheelDraft.ParsePercent("0,09") == 9)
+assert(W.WheelDraft.ParsePercent("12.5") == 1250)
+assert(W.WheelDraft.ParsePercent("12.555") == false)
+assert(W.WheelDraft.ParsePercent(draft.inputs[1]) == 3750)
+draft.inputs[1] = "12,"
+assert(W.WheelDraft.Copy(draft).inputs[1] == "12,")
+draft.chances[1] = 100
+draft.entries[1] = "Changed"
+assert(w.chances[1] == 3750 and w.entries[1] == "A")
 run("Options",W)
 local db=W.defaults()
 -- Existing installations with one custom wheel must keep the original editor behavior.
 db.wheels={db.wheels[1]}
 W.prepare(db.wheels[1])
-W.version="0.9.15"
+W.version="0.9.16"
 function W.statusDetails() return W.L.active,"77ff88",W.L.master,"Test",db.wheels[db.active].name end
 function W.queueInfo() return {},true end
 function W.participantInfo()
-    return {{name="Test",status="active",role="master",version="0.9.15",actions={"pauseMe"}}},"Test"
+    return {{name="Test",status="active",role="master",version="0.9.16",actions={"pauseMe"}}},"Test"
 end
 W.settings(db)
 find("Button",585,60):click()

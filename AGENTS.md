@@ -23,11 +23,15 @@
 - Einen direkt ausführbaren Aufruf von Git-Workflow.ps1 mit englischer Conventional-Commits-Nachricht liefern. Olli prüft die Dateiliste und bestätigt selbst. Vor jedem Commit Lua- und Preview-Tests sowie die lokale Sicherheitsprüfung ausführen.
 - Zum Installationspaket einen optionalen Push anbieten. Bei bestätigter CurseForge-Veröffentlichung den passenden Versionstag am geprüften Release-Commit vorschlagen. Tags nie automatisch verschieben. Push und Veröffentlichung auf CurseForge jeweils separat freigeben lassen.
 
+## Lua
+
+Bei Lua-Änderungen CODING_CONVENTIONS.md beachten. B12 ist begonnen. In kleinen, einzeln getesteten Schritten fortsetzen.
+
 ## Arbeitsmodi
 
 Feature-Freeze ab Beta 0.9.14 bis zum stabilen Release 1.0.0. Nur Tests, Fehlerbehebungen, Refactoring und Release-Arbeiten vorsehen. Neue Funktionsideen im Backlog sammeln, sofern der Nutzer den Freeze nicht ausdrücklich ändert.
 
-Solange B12 offen ist, bei der nächsten Entwicklungsplanung und nach dem nächsten erfolgreichen Multiplayer-Test an das priorisierte Refactoring erinnern. Erst auf ausdrücklichen Wunsch damit beginnen.
+B12 bleibt bis zum Abschluss die höchste Refactoring-Priorität. Den Fortschritt in BACKLOG.md festhalten.
 
 Zurückgestellte Ideen in BACKLOG.md mit stabiler Nummer pflegen. Im Testmodus erst nach Testabschluss eintragen. Vor der Planung nach vorhandenen Einträgen suchen, Dubletten vermeiden und erledigte Punkte entfernen. Backlog-Einträge erst auf Wunsch umsetzen.
 

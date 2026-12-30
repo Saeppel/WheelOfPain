@@ -1,5 +1,6 @@
 local _,W=...
 local L=W.L
+local WheelDraft = W.WheelDraft
 local window,requestClose,selectTab
 local function place(o,x,y,width,height)
     o:SetPoint("TOPLEFT",x,-y)
@@ -69,29 +70,6 @@ local function edit(f,x,y,width,fn)
     end) end
     return e
 end
-local function percent(n)
-    local s=string.format("%.2f",n):gsub("[.,]00$","")
-    return (s:gsub("[.,]",L.decimal))
-end
-local function parse(s)
-    local whole,frac=s:match("^(%d+)[.,](%d%d?)$")
-    if not whole then whole=s:match("^(%d+)$") end
-    if not whole or #whole>3 then return false end
-    return tonumber(whole)*100+tonumber(((frac or "").."00"):sub(1,2))
-end
-local function copy(w)
-    local d={}
-    for k,v in pairs(w) do
-        if type(v)=="table" then
-            d[k]={}
-            for i,n in pairs(v) do d[k][i]=n end
-        else d[k]=v end
-    end
-    d.inputs={}
-    for k,n in pairs(d.chances) do d.inputs[k]=w.inputs and w.inputs[k] or percent(n/100) end
-    return d
-end
-
 local function soundPage(f,db)
     local page=place(CreateFrame("Frame",nil,f),24,101,820,684)
     local cfg=W.initSounds(db)
@@ -550,7 +528,7 @@ function W.settings(db,tab)
                 local weights,total=W.distribution(d)
                 local n=weights and math.floor(weights[k]*10000/total+.5) or 0
                 d.chances[k]=n
-                d.inputs[k]=percent(n/100)
+                d.inputs[k]=WheelDraft.FormatPercent(n/100)
             else
                 d.chances[k],d.inputs[k]=nil,nil
             end
@@ -560,7 +538,7 @@ function W.settings(db,tab)
         tooltip(r.manual,L.manual,L.tipManual)
         r.value=edit(right,462,y,72,function(s)
             d.inputs[r.key]=s
-            d.chances[r.key]=parse(s)
+            d.chances[r.key]=WheelDraft.ParsePercent(s)
             changed()
             update()
         end)
@@ -588,7 +566,7 @@ function W.settings(db,tab)
         local weights,total,auto=W.distribution(d)
         for _,r in ipairs(rows) do
             if r.key then
-                r.auto:SetText(weights and (percent(100*weights[r.key]/total)) or "–")
+                r.auto:SetText(weights and (WheelDraft.FormatPercent(100*weights[r.key]/total)) or "–")
             end
         end
         if not weights then status:SetText("|cffff8977"..total.."|r")
@@ -629,7 +607,7 @@ function W.settings(db,tab)
     end
     selectWheel=function(j)
         pos=j
-        drafts[j]=drafts[j] or copy(db.wheels[j])
+        drafts[j]=drafts[j] or WheelDraft.Copy(db.wheels[j])
         d=drafts[j]
         top=1
         if j~=db.active then
@@ -647,7 +625,7 @@ function W.settings(db,tab)
         for i=1,j-1 do used[(drafts[i] or db.wheels[i]).name]=true end
         local title,n=L.new,1
         while used[title] do n=n+1 title=L.new.." "..n end
-        drafts[j]=copy(W.prepare({name=title,entries={""},flags={}}))
+        drafts[j]=WheelDraft.Copy(W.prepare({name=title,entries={""},flags={}}))
         drafts[j].untouched=true
         dirty[j]=true
         selectWheel(j)
@@ -795,7 +773,7 @@ function W.settings(db,tab)
                     row.number:Show()
                 end
                 row[2]:SetText(i..". "..a[i])
-                row[3]:SetText(percent(100*(a.ends[i]-(a.ends[i-1] or 0))/a.total).." %")
+                row[3]:SetText(WheelDraft.FormatPercent(100*(a.ends[i]-(a.ends[i-1] or 0))/a.total).." %")
             end
         end
         menu:Hide() confirm:Hide() discard:Hide()
@@ -916,7 +894,7 @@ function W.settings(db,tab)
         if not target then return end
         local source=drafts[target] or db.wheels[target]
         local j=count()+1
-        local clone=copy(source)
+        local clone=WheelDraft.Copy(source)
         local used={}
         for i=1,j-1 do used[(drafts[i] or db.wheels[i]).name]=true end
         local n=1

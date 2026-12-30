@@ -24,7 +24,7 @@ local state={alive={},queue={}}
 local serial=0
 local seen, nextHello = {},0
 local groupLeader,groupChannel,participants
-local version="0.9.15"
+local version="0.9.16"
 W.version = version
 local remoteWheel, lastWheel
 local lobby,previousMaster
@@ -69,29 +69,20 @@ local function reportReady(now)
         print(table.concat(names,", ",i,math.min(i+5,#names)))
     end
 end
-local function channelForGroup()
-    return IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT" or (IsInRaid() and "RAID" or "PARTY")
-end
+local Group = W.Group
+
 local function announce(join)
     if join then bootstrap={untilTime=GetTime()+1,replies={}} end
     local msg=join and (UnitIsGroupLeader("player") and "QUERY6" or "JOIN6") or "HELLO6"
     C_ChatInfo.SendAddonMessage(prefix,msg..":"..version..":"..(localPause and "P" or "A"),groupChannel)
     if join or nextHello~=0 then nextHello=GetTime()+20 end
 end
-local function name(unit)
-    local n,r=UnitFullName(unit)
-    if n then return n.."-"..((r and r~="") and r or GetNormalizedRealmName()) end
+function W.myName()
+    return Group.GetUnitKey("player")
 end
-function W.myName() return name("player") end
 local function roster()
-    local units={}
-    if IsInRaid() then
-        for i=1,GetNumGroupMembers() do table.insert(units,"raid"..i) end
-    else
-        units={"player"}
-        for i=1,GetNumSubgroupMembers() do table.insert(units,"party"..i) end
-    end
-    local channel=IsInGroup() and channelForGroup() or nil
+    local units = Group.GetUnits()
+    local channel=IsInGroup() and Group.GetChannel() or nil
     if channel~=groupChannel then
         resetReady()
         if not channel or not groupChannel then resetSession() end
@@ -99,11 +90,11 @@ local function roster()
         if not channel then seen={} end
         nextHello,nextReply=0,{}
     end
-    local me=name("player")
+    local me=W.myName()
     local online,present={},{}
     groupLeader=nil
     for _,u in ipairs(units) do
-        local p=name(u)
+        local p=Group.GetUnitKey(u)
         if p then present[p]=true end
         if p and UnitIsConnected(u) then online[p]=true end
         if UnitIsGroupLeader(u) then groupLeader=p end
@@ -143,7 +134,7 @@ end
 local function applyRole(action,p)
     if action~="M" then
         if requests[p] then requests[p].pending=false end
-        if p==name("player") and action~="X" then requestAfter=0 end
+        if p==W.myName() and action~="X" then requestAfter=0 end
     end
     if action=="M" then
         if not active[p] then return end
@@ -157,10 +148,10 @@ local function applyRole(action,p)
             if pendingResult and pendingResult.target==p then pendingResult=nil end
             if pass and pass.owner==p then resetPass() end
         end
-        if p==name("player") and (action=="X" or action=="S") then
+        if p==W.myName() and (action=="X" or action=="S") then
             resetPass()
         end
-        if p==name("player") and action=="X" then
+        if p==W.myName() and action=="X" then
             W.stop()
             busy,incoming=nil,nil
         end
@@ -172,7 +163,7 @@ local function snapshotKeys(online,joining)
     local keys,relay={},nil
     for p in pairs(online) do
         keys[#keys+1]=p
-        if p~=joining and (seen[p] or p==name("player")) and
+        if p~=joining and (seen[p] or p==W.myName()) and
             (not relay or p==groupLeader or (relay~=groupLeader and p<relay)) then relay=p end
     end
     table.sort(keys)
@@ -183,7 +174,7 @@ end
 local function syncRoster(joining,online)
     if not delegated and not next(roles) then return end
     local keys,relay,hash=snapshotKeys(online,joining)
-    if relay~=name("player") then return end
+    if relay~=W.myName() then return end
     local flags,index,to={},0,0
     for i,p in ipairs(keys) do
         if p==joining then to=i end
@@ -193,12 +184,12 @@ local function syncRoster(joining,online)
     C_ChatInfo.SendAddonMessage(prefix,table.concat({"SYNC6",hash,to,index,table.concat(flags)},":"),groupChannel)
 end
 local function restoreRoster(online)
-    local keys,relay,hash=snapshotKeys(online,name("player"))
+    local keys,relay,hash=snapshotKeys(online,W.myName())
     local msg=bootstrap.replies[relay]
     bootstrap=nil
     if not msg then return end
     local id,to,index,flags=msg:match("^SYNC6:(%d+):(%d+):(%d+):([ASX]+)$")
-    if id~=hash or keys[tonumber(to)]~=name("player") or #flags~=#keys then return end
+    if id~=hash or keys[tonumber(to)]~=W.myName() or #flags~=#keys then return end
     for i,p in ipairs(keys) do
         local flag=flags:sub(i,i)
         roles[p]=flag~="A" and flag or nil
@@ -207,8 +198,8 @@ local function restoreRoster(online)
     roster()
 end
 local function announceChat(channel,message)
-    if db.paused or not IsInGroup() or participants<2 or leader~=name("player")
-        or channel~=channelForGroup() then return end
+    if db.paused or not IsInGroup() or participants<2 or leader~=W.myName()
+        or channel~=Group.GetChannel() then return end
     if IsInRaid() then
         if not db.chatRaid then return end
     elseif not db.chatParty then return end
@@ -219,7 +210,7 @@ local function show(target,a,index,start,test,w,players,preview,countdown,grace)
     busy=start+W.spinSeconds+W.resultSeconds
     localTest=test
     local key=W.keys(w)[index]
-    local me=name("player")
+    local me=W.myName()
     local own=target==me
     if target=="Alle" then
         for _,p in ipairs(players or {}) do if p==me then own=true end end
@@ -243,7 +234,7 @@ local function validRecipient(p,owner,online)
     return p~=owner and online[p] and active[p] and not protected(p)
 end
 local function askPlayer(id,deadline,online)
-    local me=name("player")
+    local me=W.myName()
     local choices={}
     for p in pairs(online) do
         if validRecipient(p,me,online) then choices[#choices+1]=p end
@@ -258,7 +249,7 @@ local function askPlayer(id,deadline,online)
         if me==leader then
             if pass and pass.id==id then pass.selected=p end
         else
-            C_ChatInfo.SendAddonMessage(prefix,"PICK6:"..id..":"..p,channelForGroup())
+            C_ChatInfo.SendAddonMessage(prefix,"PICK6:"..id..":"..p,Group.GetChannel())
         end
         W.hidePass()
         offer=nil
@@ -272,7 +263,7 @@ local function processPass(now,online,eligible,players)
             if pass.owner==leader then
                 askPlayer(pass.id,pass.deadline,online)
             else
-                C_ChatInfo.SendAddonMessage(prefix,"ASK6:"..pass.id,channelForGroup())
+                C_ChatInfo.SendAddonMessage(prefix,"ASK6:"..pass.id,Group.GetChannel())
             end
         end
     end
@@ -291,23 +282,11 @@ local function processPass(now,online,eligible,players)
     end
     resetPass()
 end
--- Forever returns first name and surname separately. Keep the existing
--- First-Surname keys for saved stats and all protocol messages.
-local function rosterSender(sender)
-    local full = sender:gsub("%-Forever$", "")
-    local first, last = full:match("^([^%s%-]+)[%s%-]([^%s%-]+)$")
-    if first then
-        return first.."-"..last
-    elseif not sender:find("[%s%-]") then
-        return sender.."-"..GetNormalizedRealmName()
-    end
-    return sender
-end
 local function receive(channel,sender,msg)
-    if db.paused or channel~=channelForGroup() or type(msg)~="string" or #msg>240
+    if db.paused or channel~=Group.GetChannel() or type(msg)~="string" or #msg>240
         or type(sender)~="string" or #sender>100 then return end
-    sender=rosterSender(sender)
-    local now,me=GetTime(),name("player")
+    sender=Group.GetSenderKey(sender)
+    local now,me=GetTime(),W.myName()
     if sender==me or not allowed(sender,now) then return end
     local _,online=roster()
     if not groupChannel or not online[sender] then return end
@@ -495,7 +474,7 @@ local function spin(job,players,test)
         "G"..(db.countdown and 1 or 0)..","..grace..","..recipients,W.encode(w,true)},";")
     serial=serial+1
     local id=tostring(t)..serial
-    local channel=channelForGroup()
+    local channel=Group.GetChannel()
     local count=math.ceil(#data/190)
     for i=1,count do
         C_ChatInfo.SendAddonMessage(prefix,"SPIN6:"..id..":"..i..":"..count..":"..data:sub((i-1)*190+1,i*190),channel)
@@ -513,7 +492,7 @@ end
 function W.startWheel(w,preview,target)
     if db.paused then return L.disabled end
     roster()
-    local me=name("player")
+    local me=W.myName()
     if not preview and IsInGroup() and leader~=me then return L.leaderOnly end
     if not preview and participants>=2 and protected(target or me) then return L.shielded end
     if pass or offer or GetTime()<(busy or 0) or #state.queue>0 then return L.busy end
@@ -529,9 +508,9 @@ function W.startWheel(w,preview,target)
 end
 function W.participantInfo()
     local units,online=roster()
-    local rows,me={},name("player")
+    local rows,me={},W.myName()
     for _,u in ipairs(units) do
-        local p=name(u)
+        local p=Group.GetUnitKey(u)
         if p then
             local connected=online[p] and (p==me or seen[p])
             local pending=leader==me and roles[p]=="X" and requests[p] and requests[p].pending
@@ -609,16 +588,16 @@ function W.manage(action,p)
     return nil,true
 end
 function W.queueInfo()
-    local mine=leader==name("player")
+    local mine=leader==W.myName()
     local list={}
     if mine then
         for i,job in ipairs(state.queue) do list[i]=job.target end
-    elseif leader and not localPause and roles[name("player")]~="X" then list=remoteQueue end
+    elseif leader and not localPause and roles[W.myName()]~="X" then list=remoteQueue end
     return list,mine,state.queue[1]
 end
 -- The editor always shows local wheels. Only the leader knows the group wheel.
 function W.statusDetails()
-    local me = name("player")
+    local me = W.myName()
     local mine = leader == me
     local _, zone = IsInInstance()
     local wheel = mine and db.wheels[db.active] or remoteWheel
@@ -649,7 +628,7 @@ end
 
 function W.skip(expected)
     roster()
-    if db.paused or leader~=name("player") then return L.leaderOnly end
+    if db.paused or leader~=W.myName() then return L.leaderOnly end
     if not expected or expected~=state.queue[1] then return L.unavailable end
     table.remove(state.queue,1)
     return string.format(L.skipped,W.targetLabel(expected.target))
@@ -676,7 +655,7 @@ local function broadcastQueue(now,online)
     C_ChatInfo.SendAddonMessage(prefix,"QUEUE6:"..pulse..":"..data,groupChannel)
 end
 local function lobbySounds()
-    local me=name("player")
+    local me=W.myName()
     if not groupChannel or localPause or roles[me]=="X" then
         lobby,previousMaster=nil,nil
         return
@@ -707,18 +686,18 @@ local function scan()
     if groupChannel and now>=nextHello then announce(nextHello==0) end
     if bootstrap and now>=bootstrap.untilTime then restoreRoster(online) end
     local dead={}
-    if not bootstrap and participants>=2 and active[name("player")] then
+    if not bootstrap and participants>=2 and active[W.myName()] then
         for _,u in ipairs(units) do
-            local p=name(u)
+            local p=Group.GetUnitKey(u)
             if active[p] and not UnitIsFeignDeath(u) and UnitIsDeadOrGhost(u) then dead[p]=true end
         end
         W.trackSession(db,active,dead)
-    elseif not bootstrap and db.solo and participants==1 and active[name("player")] then
+    elseif not bootstrap and db.solo and participants==1 and active[W.myName()] then
         W.trackSession(db,active,dead,true)
     elseif not bootstrap then W.trackSession(db) end
     if db.recordHistory and db.currentStats and UnitClass then
         for _,unit in ipairs(units) do
-            local p=name(unit)
+            local p=Group.GetUnitKey(unit)
             local t=db.currentStats.totals[p]
             local all=db.allStats[p]
             if active[p] and (t and not t.class or all and not all.class) then
@@ -730,12 +709,12 @@ local function scan()
     end
     lobbySounds()
     if not leader then return end
-    if not localPause and roles[name("player")]~="X" then reportReady(now) end
+    if not localPause and roles[W.myName()]~="X" then reportReady(now) end
     if offer and now>=offer.expires then
         if offer.open then W.hidePass() end
         offer=nil
     end
-    if leader~=name("player") then return end
+    if leader~=W.myName() then return end
     local solo=participants<2
     if pass and not active[pass.owner] then resetPass() end
     if pendingResult and pendingResult.target~="Alle" and not active[pendingResult.target] then pendingResult=nil end
@@ -753,7 +732,7 @@ local function scan()
     local wheel=db.wheels[db.active]
     local combat,players=false,{}
     for _,u in ipairs(units) do
-        local id,p=UnitGUID(u),name(u)
+        local id,p=UnitGUID(u),Group.GetUnitKey(u)
         if id and active[p] and not protected(p) then
             eligible[p]=true
             table.insert(players,p)
@@ -766,7 +745,7 @@ local function scan()
                     W.sound("death")
                     if not solo then C_ChatInfo.SendAddonMessage(prefix,"DIED6",groupChannel) end
                     if db.chatDeath and not solo then
-                        announceChat(channelForGroup(),string.format(L.died,p))
+                        announceChat(Group.GetChannel(),string.format(L.died,p))
                     end
                 end
             end
@@ -858,7 +837,7 @@ frame:SetScript("OnEvent",function()
         elseif cmd=="enable" or cmd=="disable" or cmd=="toggle" then
             W.setEnabled(cmd=="enable" or (cmd=="toggle" and db.paused))
         elseif cmd=="test" and not db.paused then
-            if not pass and not offer and GetTime()>=(busy or 0) then spin({target=name("player")},{},true) end
+            if not pass and not offer and GetTime()>=(busy or 0) then spin({target=W.myName()},{},true) end
         elseif cmd=="spin" and not db.paused then
             local message,started=W.startWheel(db.wheels[db.active])
             if not started then print(message) end

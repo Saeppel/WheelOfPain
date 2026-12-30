@@ -6,6 +6,8 @@ Die Einträge sind offen und keiner Version zugeordnet. Gruppen haben derzeit Vo
 
 - **B12 – Refactoring für menschliche Entwickler.** Nach dem nächsten erfolgreichen Multiplayer-Test als eigene Iteration vor neuen Features einplanen. Lua- und WoW-typische Konventionen für Benennung, Formatierung und Dokumentation festlegen. Zuerst Core.lua und Options.lua in überschaubare Verantwortungsbereiche aufteilen. Formatierung und strukturelle Änderungen getrennt prüfen. Verhalten, Kommunikationsprotokoll, Radcodes und gespeicherte Einstellungen beibehalten. Tests vor Beginn und nach jedem Teilschritt ausführen.
 
+  Stand 0.9.16: Group.lua und WheelDraft.lua ausgelagert, Konventionen dokumentiert. Als Nächstes UI-Hilfsfunktionen und Nachrichtenverarbeitung separat prüfen.
+
   Vereinbarter Stil für B12
 
   - Dateien, Module und öffentliche Funktionen in `PascalCase`, lokale Funktionen, Variablen und Parameter in `camelCase`, Konstanten in `UPPER_SNAKE_CASE`. Boolesche Namen mit `is`, `has`, `can` oder `should` beginnen.

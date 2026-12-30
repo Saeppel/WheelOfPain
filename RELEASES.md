@@ -90,8 +90,17 @@ Feature-Freeze bis zum stabilen Release. Der nächste Schwerpunkt sind Multiplay
 
 ## 0.9.15 - Lokaler Entwicklungsstand
 
-MP-01: Abgleich der Absender mit der Gruppenliste korrigiert. Erneuter Gruppentest erforderlich.
+0.9.15 bei CurseForge als Beta eingereicht (Post Processing), 0.9.14 archiviert. MP-01 im Zweiertest behoben.
 
 ### CurseForge (Beta)
 
 - Recognize full character names with a space or a trailing -Forever suffix when matching incoming lobby messages to group members.
+
+## 0.9.16 - Lokaler Entwicklungsstand
+
+B12 begonnen. Gruppenabfragen und Radentwürfe getrennt.
+
+### CurseForge (Beta)
+
+- Separated group handling and wheel draft editing into dedicated Lua modules. Existing settings and wheel codes are unchanged.
+- Restart WoW after installing this update so Group.lua and WheelDraft.lua load.
