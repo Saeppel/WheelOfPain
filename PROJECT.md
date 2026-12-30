@@ -10,6 +10,8 @@ Nach 1.0.0 folgen mit niedriger Priorität Retail und TBC Classic (B13 in BACKLO
 
 ## Wegweiser für WheelOfPain/
 
+- Options.lua steuert Fenster, Reiter und Kampfminimierung. WheelEditor.lua verwaltet Entwürfe und Schließen-Dialog. SoundPage.lua und ParticipantPage.lua erstellen die jeweiligen Reiter. Die Teilnehmerseite aktualisiert auch die gemeinsame Statuszeile.
+
 - Group.lua kapselt Gruppenkanal, Einheiten und Namensabgleich. Widgets.lua stellt gemeinsame UI-Elemente für Options.lua bereit. WheelDraft.lua kopiert Radentwürfe und verarbeitet Prozentangaben.
 
 - WheelOfPain.toc legt Version und Ladereihenfolge fest. WheelOfPainDB speichert die Einstellungen.

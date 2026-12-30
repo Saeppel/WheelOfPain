@@ -10,7 +10,7 @@ Die Einträge sind offen und keiner Version zugeordnet. Gruppen haben derzeit Vo
 
   1. Gruppenabfragen und Radentwürfe – erledigt in 0.9.16.
   2. UI-Hilfsfunktionen – Widgets.lua in 0.9.17 ausgelagert, automatisiert getestet.
-  3. Einstellungsseiten und Fenstersteuerung.
+  3. Einstellungsseiten und Fenstersteuerung – in 0.9.17 getrennt, Ingame-Test gemeinsam mit Abschnitt 2 offen.
   4. Nachrichtenverarbeitung und Lobby-Synchronisation (nach Multiplayer-Test).
   5. Todeserkennung, Warteschlange und Drehungen (nach Multiplayer-Test).
   6. Lesbarkeit der übrigen Module und abschließende Regressionstests.

@@ -130,7 +130,10 @@ do
     input.scripts.OnEscapePressed(input)
     assert(focusCleared == 2)
 end
-run("Options",W)
+run("SoundPage", W)
+run("ParticipantPage", W)
+run("WheelEditor", W)
+run("Options", W)
 local db=W.defaults()
 -- Existing installations with one custom wheel must keep the original editor behavior.
 db.wheels={db.wheels[1]}
@@ -358,6 +361,22 @@ assert(not find("Button",12,105).enabled)
 local panel=WheelOfPainOptions
 local entry=find("EditBox",39,6)
 entry:type("Unsaved")
+do
+    local widgetCount = #widgets
+    W.settings(db, 3)
+    assert(panel.visible and find("Button", 270, 60).bar.visible)
+    panel.scripts.OnEvent(panel, "PLAYER_REGEN_DISABLED")
+    local previousCombat = UnitAffectingCombat
+    UnitAffectingCombat = function() return true end
+    W.settings(db, 1)
+    assert(not panel.visible)
+    UnitAffectingCombat = previousCombat
+    panel.scripts.OnEvent(panel, "PLAYER_REGEN_ENABLED")
+    assert(panel.visible and find("Button", 270, 60).bar.visible)
+    W.settings(db, 1)
+    assert(#widgets == widgetCount and entry.value == "Unsaved")
+    assert(db.wheels[1].entries[1] == "Test")
+end
 assert(find("Button",630,21).value==W.L.testDraft)
 find("Button",630,21):click()
 assert(preview and started.entries[1]=="Unsaved" and db.wheels[1].entries[1]=="Test")

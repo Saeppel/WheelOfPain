@@ -11,6 +11,9 @@ Display.lua
 Help.lua
 WheelDraft.lua
 Widgets.lua
+SoundPage.lua
+ParticipantPage.lua
+WheelEditor.lua
 Options.lua
 History.lua
 Minimap.lua

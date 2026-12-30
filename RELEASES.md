@@ -107,8 +107,9 @@ B12 begonnen. Gruppenabfragen und Radentwürfe getrennt.
 
 ## 0.9.17 - Lokaler Entwicklungsstand
 
-B12 Abschnitt 2: Gemeinsame UI-Elemente aus Options.lua ausgelagert.
+B12 Abschnitte 2 und 3: Gemeinsame UI-Elemente, Radeditor, Sounds und Teilnehmer aus der Fenstersteuerung ausgelagert.
 
 ### CurseForge (Beta)
 
 - Moved shared settings controls into Widgets.lua. Restart WoW after installing this update to load the new file.
+- Separated the wheel editor, sound settings and participant list from the main window. Install the complete addon folder to include all three new modules.
