@@ -6,3 +6,4 @@
 *.ogg binary
 *.png binary
 *.tga binary
+.githooks/* text eol=lf

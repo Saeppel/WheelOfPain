@@ -1,0 +1,92 @@
+#!/usr/bin/node
+// Local, offline pre-push check for Wheel of Pain. Never print matched values.
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+
+function block(reason) {
+    console.error('Push blocked: ' + reason);
+    process.exit(1);
+}
+
+function git(args, input) {
+    const result = spawnSync('git', args, {
+        input, maxBuffer: 128 * 1024 * 1024,
+        env: { ...process.env, GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1' }
+    });
+    if (result.error || result.status !== 0) block('Unable to inspect Git objects.');
+    return result.stdout;
+}
+
+const patterns = [
+    /github_pat_[\w]{30,}|gh[pousr]_\w{20,}/i,
+    /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
+    /https?:\/\/[^/\s@]+@[^/\s]+/i,
+    /(?:AKIA|ASIA)[A-Z0-9]{16}/,
+    /sk-(?:proj-|svcacct-)?[\w-]{32,}|xox[baprs]-[\w-]{15,}/,
+    /authorization:\s*(?:bearer|basic)\s+[\w+./=-]{8,}/i,
+    /(?:password|passwd|secret|(?:access|refresh|auth)[_-]?token|api[_-]?key|token)["']?\s*[:=]\s*["']?[\w+/.!$=-]{12,}/i,
+    /(?:password|passwd|secret|token|api[_-]?key)["']?\s*[:=]\s*["'][^"'\r\n]{4,}["']/i
+];
+const sensitiveFile = /^(?:\.env(?:\..*)?|\.git-credentials|[._]netrc|\.npmrc|\.pypirc|id_(?:rsa|ed25519|ecdsa)|credentials\.json|secrets\.json|github-recovery-codes.*\.txt|.*\.(?:key|pem|pfx|p12|ppk|jks|keystore))$/i;
+
+function inspect(text, location) {
+    if (patterns.some(pattern => pattern.test(text))) block('Possible credential in ' + location + '. Review locally.');
+}
+
+function scan(tips) {
+    if (!tips.length) return;
+    if (git(['rev-parse', '--is-shallow-repository']).toString().trim() !== 'false') {
+        block('Full history required.');
+    }
+    // Include old snapshots, messages, annotated tags and every binary blob.
+    const ids = git(['rev-list', '--objects', '--no-object-names', '--stdin'], tips.join('\n') + '\n');
+    const batch = git(['cat-file', '--batch'], ids);
+    let offset = 0;
+    for (const id of ids.toString().trim().split('\n')) {
+        const end = batch.indexOf(10, offset);
+        const [oid, type, size] = batch.toString('ascii', offset, end).split(' ');
+        if (end < 0 || oid !== id || !/^\d+$/.test(size)) block('Incomplete object list.');
+        offset = end + 1;
+        const object = batch.subarray(offset, offset + Number(size));
+        offset += Number(size) + 1;
+        if (batch[offset - 1] !== 10) block('Incomplete object data.');
+        const location = type + ' ' + id.slice(0, 10);
+        if (type !== 'tree') {
+            inspect(object.toString('latin1'), location);
+            continue;
+        }
+        // Raw tree entries end in a NUL and a binary object ID.
+        for (let pos = 0; pos < object.length;) {
+            const nul = object.indexOf(0, pos);
+            if (nul < 0) block('Invalid tree.');
+            const name = object.toString('utf8', pos, nul).replace(/^\d+ /, '');
+            if (sensitiveFile.test(name)) block('Sensitive filename in ' + location + '.');
+            inspect(name, location);
+            pos = nul + 1 + id.length / 2;
+        }
+    }
+}
+
+try {
+    const [, , remote, url] = process.argv;
+    if (remote === '--check-index' && process.argv.length === 3) {
+        inspect(fs.readFileSync(0, 'utf8'), 'commit message');
+        scan([git(['write-tree']).toString().trim()]);
+    } else if (remote === '--check' && process.argv.length === 3) {
+        scan([git(['rev-parse', 'HEAD']).toString().trim()]);
+        console.log('No matching secrets found in HEAD history.');
+    } else {
+        inspect(url || '', 'remote URL');
+        const tips = [];
+        for (const line of fs.readFileSync(0, 'utf8').split(/\r?\n/)) {
+            if (!line) continue;
+            const [source, id, destination, old] = line.split(' ');
+            if (!old || !/^[a-f0-9]{40}$/.test(id)) block('Invalid ref update.');
+            inspect(source + ' ' + destination, 'ref name');
+            if (!/^0+$/.test(id)) tips.push(id);
+        }
+        scan(tips);
+    }
+} catch {
+    block('Secret check could not finish.');
+}

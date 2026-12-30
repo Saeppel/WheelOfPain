@@ -24,7 +24,18 @@ try {
     [WheelLua]::luaL_openlibs($L)
     $status=[WheelLua]::luaL_loadfile($L,'Tests/test.lua')
     if (!$status) { $status=[WheelLua]::lua_pcall($L,0,1,0) }
-    $message=[Runtime.InteropServices.Marshal]::PtrToStringUTF8([WheelLua]::lua_tolstring($L,-1,[IntPtr]::Zero))
+    # Windows PowerShell 5.1 lacks Marshal.PtrToStringUTF8. Lua returns a size_t byte count.
+    $length = [Runtime.InteropServices.Marshal]::AllocHGlobal([IntPtr]::Size)
+    try {
+        $pointer = [WheelLua]::lua_tolstring($L, -1, $length)
+        if ($pointer -eq [IntPtr]::Zero) { throw 'Lua returned no test message.' }
+        $size = [Runtime.InteropServices.Marshal]::ReadIntPtr($length).ToInt32()
+        $bytes = New-Object byte[] $size
+        [Runtime.InteropServices.Marshal]::Copy($pointer, $bytes, 0, $size)
+        $message = [Text.Encoding]::UTF8.GetString($bytes)
+    } finally {
+        [Runtime.InteropServices.Marshal]::FreeHGlobal($length)
+    }
     if ($status) { throw $message }
     $message
 } finally {

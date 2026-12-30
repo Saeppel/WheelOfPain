@@ -19,6 +19,10 @@ Lokale Beta 0.9.14. Feature-Freeze bis 1.0.0. Als Nächstes Ingame- und Gruppent
 
 ## Entwicklung
 
+Git-Workflow.ps1 bereitet auf main alle nicht ignorierten Änderungen bei leerer Staging Area vor. Beispiel `./Git-Workflow.ps1 -Message 'fix: prevent duplicate spins'`. Optional `-Push` für die separate Push-Freigabe oder `./Git-Workflow.ps1 -Push` für bereits erstellte Commits. Tags separat verwalten. Nach einem Fehler nach dem Staging den Index mit `git diff --cached --stat` prüfen.
+
+Vor dem ersten Push pro Klon die Anleitung in SECURITY.md beachten. Der lokale Pre-Push-Hook prüft die Historie offline mit Node.js. Keine Zugangsdaten ins Repo oder in den Chat übernehmen.
+
 Zurückgestellte Ideen stehen in [BACKLOG.md](BACKLOG.md). Über die Nummern lässt sich später gezielt auf einzelne Vorschläge zurückgreifen.
 
 Englische Versionshinweise liegen in Changelogs/Changelog-x.y.z.md. Update-Changelog.ps1 ergänzt neue Stichpunkte aus dem CurseForge-Abschnitt der aktuellen TOC-Version in RELEASES.md. Build.ps1 ruft das Skript ebenfalls auf. 0.9.10 bleibt der manuell erstellte Sammelchangelog.
